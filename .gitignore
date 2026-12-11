@@ -1,8 +1,9 @@
 # Ignore everything by default
 *
 
-# Always track .gitignore
+# Always track .gitignore and test configuration
 !.gitignore
+!phpunit.xml
 
 # Core app modifications & E-Commerce domain code (MySQL / Task 31)
 !app/
