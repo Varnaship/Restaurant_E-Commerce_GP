@@ -1,12 +1,16 @@
 # Ignore everything by default
 *
 
-# Always track .gitignore and test configuration
+# Always track .gitignore, composer files, and test configuration
 !.gitignore
+!composer.json
+!composer.lock
 !phpunit.xml
 
 # Core app modifications & E-Commerce domain code (MySQL / Task 31)
 !app/
+!app/Exceptions/
+!app/Exceptions/*.php
 !app/Http/
 !app/Http/Controllers/
 !app/Http/Controllers/*.php
@@ -26,12 +30,18 @@
 !app/Models/*.php
 !app/Policies/
 !app/Policies/*.php
+!app/Providers/
+!app/Providers/AppServiceProvider.php
 !app/Services/
 !app/Services/*.php
+!app/Support/
+!app/Support/*.php
 
-# Bootstrap & routing configuration (API routes, middleware, rate limiting)
+# Bootstrap, config, & routing configuration (API routes, middleware, rate limiting)
 !bootstrap/
 !bootstrap/app.php
+!config/
+!config/sanctum.php
 !routes/
 !routes/web.php
 !routes/api.php
@@ -47,14 +57,12 @@
 !database/sql/
 !database/sql/*.sql
 
-# Frontend views & assets
+# Frontend assets
 !resources/
 !resources/css/
 !resources/css/app.css
 !resources/js/
 !resources/js/app.js
-!resources/views/
-!resources/views/**
 
 # Automated tests (8+ unit/integration business-rule & stored-procedure tests)
 !tests/
