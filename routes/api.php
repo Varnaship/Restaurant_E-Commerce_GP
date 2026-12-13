@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DiscountCodeController;
 use App\Http\Controllers\Admin\ExtensionController as AdminExtensionController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CatalogController;
@@ -95,5 +96,19 @@ Route::middleware('auth:sanctum')->group(function (): void {
             ->middleware('can:update,discount_code');
         Route::delete('/discount-codes/{discount_code}', [DiscountCodeController::class, 'destroy'])
             ->middleware('can:delete,discount_code');
+    });
+
+    Route::prefix('reports')->middleware('role:admin,manager')->group(function (): void {
+        Route::get('/revenue-by-category', [ReportController::class, 'revenueByCategory']);
+        Route::get('/top-products', [ReportController::class, 'topProducts']);
+        Route::get('/top-customers', [ReportController::class, 'topCustomers']);
+        Route::get('/discount-usage', [ReportController::class, 'discountUsage']);
+        Route::get('/cancelled-refunded', [ReportController::class, 'cancelledAndRefunded']);
+        Route::get('/order-value-stats', [ReportController::class, 'orderValueStats']);
+        Route::get('/low-stock', [ReportController::class, 'lowStock']);
+        Route::get('/status-audit', [ReportController::class, 'statusAudit']);
+        Route::get('/order-details', [ReportController::class, 'orderDetails']);
+        Route::get('/active-carts', [ReportController::class, 'activeCarts']);
+        Route::get('/orders/export', [ReportController::class, 'exportOrdersCsv']);
     });
 });
