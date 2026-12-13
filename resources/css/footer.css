@@ -1,0 +1,40 @@
+* {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .site-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px 24px;
+            padding: 24px;
+            color: #000000;
+            background: #F7F7F7;
+        }
+
+        .footer-contact,
+        .footer-copyright {
+            margin: 0;
+        }
+
+        .footer-contact a {
+            color: #000000;
+            text-decoration: none;
+        }
+
+        .footer-contact a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 520px) {
+            .site-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }

@@ -43,6 +43,7 @@
 !config/
 !config/sanctum.php
 !routes/
+!routes/*
 !routes/web.php
 !routes/api.php
 
@@ -60,6 +61,9 @@
 # Frontend assets
 !resources/
 !resources/css/
+!resources/css/*.css
+!resources/images/
+!resources/images/*
 !resources/css/app.css
 !resources/js/
 !resources/js/app.js
