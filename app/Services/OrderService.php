@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessRuleException;
+use App\Jobs\GenerateAndSendInvoiceJob;
+use App\Jobs\SendOrderConfirmationJob;
 use App\Models\Cart;
 use App\Models\Purchase;
 use App\Models\User;
@@ -42,8 +44,13 @@ class OrderService
             'notes' => $payload['notes'] ?? null,
         ]);
 
-        return Purchase::with(['products', 'appliedDiscounts', 'statusHistories', 'deliveryMan'])
+        $purchase = Purchase::with(['products', 'appliedDiscounts', 'statusHistories', 'deliveryMan'])
             ->findOrFail($purchaseId);
+
+        SendOrderConfirmationJob::dispatch($purchase->PurchaseID)->afterCommit();
+        GenerateAndSendInvoiceJob::dispatch($purchase->PurchaseID)->afterCommit();
+
+        return $purchase;
     }
 
     /**
@@ -57,6 +64,10 @@ class OrderService
             $actor->UserID,
             $note
         );
+
+        if ($newStatus === Purchase::STATUS_PAID) {
+            GenerateAndSendInvoiceJob::dispatch($purchase->PurchaseID)->afterCommit();
+        }
 
         return $purchase->fresh(['products', 'appliedDiscounts', 'statusHistories', 'deliveryMan']);
     }
