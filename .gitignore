@@ -66,7 +66,7 @@
 !resources/images/*
 !resources/css/app.css
 !resources/js/
-!resources/js/app.js
+!resources/js/*
 
 # Automated tests (8+ unit/integration business-rule & stored-procedure tests)
 !tests/

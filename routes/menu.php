@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../resources/css/header.css">
     <link rel="stylesheet" href="../resources/css/menu.css">
     <link rel="stylesheet" href="../resources/css/footer.css">
-    <title>Our Menu | Food Chain Varnaship</title>
+    <title>Varnaship Menu</title>
 </head>
 <body>
     <?php include 'header.html'; ?>

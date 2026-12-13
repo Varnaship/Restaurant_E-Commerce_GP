@@ -19,7 +19,7 @@ if (!$isValidSelection) {
     <link rel="stylesheet" href="../resources/css/header.css">
     <link rel="stylesheet" href="../resources/css/menu.css">
     <link rel="stylesheet" href="../resources/css/footer.css">
-    <title><?= htmlspecialchars($itemName, ENT_QUOTES, 'UTF-8') ?> | Food Chain Varnaship</title>
+    <title><?= htmlspecialchars($itemName, ENT_QUOTES, 'UTF-8') ?></title>
 </head>
 <body>
     <?php include 'header.html'; ?>
