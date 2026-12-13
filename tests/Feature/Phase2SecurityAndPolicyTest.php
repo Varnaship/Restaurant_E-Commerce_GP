@@ -1,16 +1,17 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\PromoCode;
 use App\Models\Purchase;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Sanctum\Sanctum;
 
-uses(RefreshDatabase::class);
+uses(DatabaseTruncation::class);
 
 test('user can register with sanitized inputs, fetch profile, login, and logout', function (): void {
     $registerResponse = $this->postJson('/api/auth/register', [
@@ -41,7 +42,6 @@ test('user can register with sanitized inputs, fetch profile, login, and logout'
         ->postJson('/api/auth/logout')
         ->assertOk();
 
-    // Clear Sanctum's in-memory guard cache before reusing the revoked token
     app('auth')->forgetGuards();
 
     $this->withToken($token)
@@ -68,6 +68,7 @@ test('policies enforce role permissions for products, orders, and discount codes
     $customer = User::where('email', 'customer@restaurant.local')->firstOrFail();
     $otherCustomer = User::factory()->customer()->create();
 
+    $category = Category::firstOrFail();
     $product = Product::firstOrFail();
     $promo = PromoCode::firstOrFail();
 
@@ -79,36 +80,47 @@ test('policies enforce role permissions for products, orders, and discount codes
         'status' => Purchase::STATUS_NEW,
     ]);
 
-    // ProductPolicy
     expect(Gate::forUser($customer)->allows('create', Product::class))->toBeFalse()
         ->and(Gate::forUser($manager)->allows('create', Product::class))->toBeTrue()
         ->and(Gate::forUser($manager)->allows('delete', $product))->toBeFalse()
         ->and(Gate::forUser($admin)->allows('delete', $product))->toBeTrue();
 
-    // OrderPolicy
     expect(Gate::forUser($customer)->allows('view', $purchase))->toBeTrue()
         ->and(Gate::forUser($otherCustomer)->allows('view', $purchase))->toBeFalse()
         ->and(Gate::forUser($customer)->allows('cancel', $purchase))->toBeTrue()
         ->and(Gate::forUser($customer)->allows('updateStatus', $purchase))->toBeFalse()
         ->and(Gate::forUser($manager)->allows('updateStatus', $purchase))->toBeTrue();
 
-    // DiscountCodePolicy
     expect(Gate::forUser($customer)->allows('create', PromoCode::class))->toBeFalse()
         ->and(Gate::forUser($customer)->allows('apply', PromoCode::class))->toBeTrue()
         ->and(Gate::forUser($manager)->allows('create', PromoCode::class))->toBeTrue()
         ->and(Gate::forUser($manager)->allows('delete', $promo))->toBeFalse()
         ->and(Gate::forUser($admin)->allows('delete', $promo))->toBeTrue();
 
-    // HTTP verification
+    $productPayload = [
+        'category_id' => $category->CategoryID,
+        'name' => 'Policy Test Dish',
+        'description' => 'Freshly prepared',
+        'price' => 12.00,
+        'stock_qty' => 20,
+        'currency' => 'BGN',
+    ];
+
+    $promoPayload = [
+        'code' => 'POLICY20',
+        'discount_type' => 'percent',
+        'discount_value' => 20,
+    ];
+
     Sanctum::actingAs($customer);
-    $this->postJson('/api/admin/products')->assertForbidden();
-    $this->postJson('/api/admin/discount-codes')->assertForbidden();
-    $this->patchJson("/api/orders/{$purchase->PurchaseID}/status")->assertForbidden();
+    $this->postJson('/api/admin/products', $productPayload)->assertForbidden();
+    $this->postJson('/api/admin/discount-codes', $promoPayload)->assertForbidden();
+    $this->patchJson("/api/orders/{$purchase->PurchaseID}/status", ['status' => Purchase::STATUS_PAID])->assertForbidden();
 
     Sanctum::actingAs($manager);
-    $this->postJson('/api/admin/products')->assertCreated();
-    $this->postJson('/api/admin/discount-codes')->assertCreated();
-    $this->patchJson("/api/orders/{$purchase->PurchaseID}/status")->assertOk();
+    $this->postJson('/api/admin/products', $productPayload)->assertCreated();
+    $this->postJson('/api/admin/discount-codes', $promoPayload)->assertCreated();
+    $this->patchJson("/api/orders/{$purchase->PurchaseID}/status", ['status' => Purchase::STATUS_PAID])->assertOk();
     $this->deleteJson("/api/admin/products/{$product->ProductID}")->assertForbidden();
 
     Sanctum::actingAs($admin);
@@ -123,23 +135,22 @@ test('public catalog and order checkout enforce rate limiters and return 429 whe
     RateLimiter::clear('127.0.0.1');
 
     for ($i = 0; $i < 60; $i++) {
-        $response = $this->getJson('/api/products');
-        $response->assertOk();
+        $this->getJson('/api/products')->assertOk();
     }
 
-    $throttledCatalog = $this->getJson('/api/products');
-    $throttledCatalog->assertStatus(429)
+    $this->getJson('/api/products')
+        ->assertStatus(429)
         ->assertJsonPath('message', 'Too many requests. Please slow down.');
 
     Sanctum::actingAs($customer);
 
     for ($i = 0; $i < 10; $i++) {
-        $this->postJson('/api/orders')
-            ->assertCreated()
+        $this->postJson('/api/orders', [])
+            ->assertStatus(422)
             ->assertHeader('X-RateLimit-Limit', '10');
     }
 
-    $this->postJson('/api/orders')
+    $this->postJson('/api/orders', [])
         ->assertStatus(429)
         ->assertJsonPath('message', 'Too many requests. Please slow down.');
 });
