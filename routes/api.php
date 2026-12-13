@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DiscountCodeController;
+use App\Http\Controllers\Admin\ExtensionController as AdminExtensionController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CatalogController;
+use App\Http\Controllers\Api\ExtensionController as ApiExtensionController;
 use App\Http\Controllers\Api\OrderController;
 use App\Models\Product;
 use App\Models\PromoCode;
@@ -26,9 +28,13 @@ Route::middleware('throttle:public-catalog')->group(function (): void {
     Route::get('/products', [CatalogController::class, 'products']);
     Route::get('/products/{product}', [CatalogController::class, 'showProduct']);
     Route::get('/categories', [CatalogController::class, 'categories']);
+    Route::get('/allergens', [ApiExtensionController::class, 'allergens']);
+    Route::get('/cities', [ApiExtensionController::class, 'cities']);
 });
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('/addresses', [ApiExtensionController::class, 'storeAddress']);
+
     Route::prefix('cart')->group(function (): void {
         Route::get('/', [CartController::class, 'show']);
         Route::post('/items', [CartController::class, 'addItem']);
@@ -43,6 +49,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware(['throttle:order-checkout', 'can:create,'.Purchase::class]);
     Route::patch('/orders/{purchase}/status', [OrderController::class, 'transitionStatus'])
         ->middleware('can:updateStatus,purchase');
+    Route::patch('/orders/{purchase}/assign-courier', [AdminExtensionController::class, 'assignCourier'])
+        ->middleware('can:assignCourier,purchase');
     Route::post('/orders/{purchase}/archive', [OrderController::class, 'archive'])
         ->middleware('can:cancel,purchase');
 
@@ -66,6 +74,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
             Route::get('/categories/{category}', [CategoryController::class, 'show']);
             Route::put('/categories/{category}', [CategoryController::class, 'update']);
             Route::patch('/categories/{category}', [CategoryController::class, 'update']);
+
+            Route::post('/allergens', [AdminExtensionController::class, 'storeAllergen']);
+            Route::put('/products/{product}/allergens', [AdminExtensionController::class, 'syncProductAllergens']);
+            Route::get('/couriers', [AdminExtensionController::class, 'couriers']);
+            Route::post('/couriers', [AdminExtensionController::class, 'storeCourier']);
         });
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
             ->middleware('role:admin');

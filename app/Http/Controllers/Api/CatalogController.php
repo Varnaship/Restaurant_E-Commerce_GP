@@ -48,6 +48,26 @@ class CatalogController extends Controller
             $query->where('ProductPrice', '<=', (float) $request->input('max_price'));
         }
 
+        if ($request->filled('allergen_id')) {
+            $allergenId = (int) $request->integer('allergen_id');
+            $query->whereHas('allergens', function ($allergenQuery) use ($allergenId): void {
+                $allergenQuery->where('allergens.AllergenID', $allergenId);
+            });
+        }
+
+        if ($request->filled('exclude_allergens')) {
+            $rawExclude = $request->input('exclude_allergens');
+            $excludeIds = is_array($rawExclude)
+                ? array_filter(array_map('intval', $rawExclude))
+                : array_filter(array_map('intval', explode(',', (string) $rawExclude)));
+
+            if ($excludeIds !== []) {
+                $query->whereDoesntHave('allergens', function ($allergenQuery) use ($excludeIds): void {
+                    $allergenQuery->whereIn('allergens.AllergenID', $excludeIds);
+                });
+            }
+        }
+
         $products = $query->orderBy('ProductID')->paginate($perPage);
 
         return ProductResource::collection($products);
