@@ -6,8 +6,11 @@ use App\Exceptions\BusinessRuleException;
 use App\Jobs\GenerateAndSendInvoiceJob;
 use App\Jobs\SendOrderConfirmationJob;
 use App\Models\Cart;
+use App\Models\DeliveryMan;
+use App\Models\OrderStatusHistory;
 use App\Models\Purchase;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
@@ -84,5 +87,48 @@ class OrderService
         );
 
         return $purchase->fresh(['products', 'appliedDiscounts', 'statusHistories', 'deliveryMan']);
+    }
+
+    /**
+     * Assign an active courier to a delivery order and append an audit entry.
+     */
+    public function assignCourier(Purchase $purchase, int $courierId, User $actor, ?string $note = null): Purchase
+    {
+        return DB::transaction(function () use ($purchase, $courierId, $actor, $note): Purchase {
+            /** @var Purchase $lockedOrder */
+            $lockedOrder = Purchase::lockForUpdate()->findOrFail($purchase->PurchaseID);
+
+            if (! (bool) $lockedOrder->PurchaseIsDelivery) {
+                throw new BusinessRuleException('Couriers can only be assigned to delivery orders.', 422);
+            }
+
+            if (in_array($lockedOrder->status, [Purchase::STATUS_CANCELLED, Purchase::STATUS_REFUNDED], true)) {
+                throw new BusinessRuleException('Cannot assign courier to a cancelled or refunded order.', 422);
+            }
+
+            /** @var DeliveryMan $courier */
+            $courier = DeliveryMan::findOrFail($courierId);
+
+            if (! (bool) $courier->is_active) {
+                throw new BusinessRuleException('Selected courier is inactive.', 422);
+            }
+
+            $lockedOrder->update([
+                'DeliveryMen_DeliveryMenID' => $courier->DeliveryMenID,
+            ]);
+
+            OrderStatusHistory::create([
+                'purchase_id' => $lockedOrder->PurchaseID,
+                'from_status' => $lockedOrder->status,
+                'to_status' => $lockedOrder->status,
+                'changed_by' => $actor->UserID,
+                'stock_effect' => OrderStatusHistory::STOCK_NONE,
+                'note' => $note
+                    ?? sprintf('Assigned courier #%d (%s %s)', $courier->DeliveryMenID, $courier->DeliveryMenFirstName, $courier->DeliveryMenLastName),
+                'created_at' => now(),
+            ]);
+
+            return $lockedOrder->fresh(['products', 'appliedDiscounts', 'statusHistories', 'deliveryMan']);
+        });
     }
 }

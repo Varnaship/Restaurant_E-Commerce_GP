@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Extension\AssignCourierRequest;
 use App\Http\Requests\Extension\StoreCourierRequest;
@@ -11,17 +10,18 @@ use App\Http\Resources\OrderResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Allergen;
 use App\Models\DeliveryMan;
-use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Services\OrderService;
 use App\Support\InputSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ExtensionController extends Controller
 {
+    public function __construct(public OrderService $orderService) {}
+
     /**
      * Create a new allergen record.
      */
@@ -110,42 +110,12 @@ class ExtensionController extends Controller
 
         $validated = $request->validated();
 
-        $updated = DB::transaction(function () use ($request, $purchase, $validated): Purchase {
-            /** @var Purchase $lockedOrder */
-            $lockedOrder = Purchase::lockForUpdate()->findOrFail($purchase->PurchaseID);
-
-            if (! (bool) $lockedOrder->PurchaseIsDelivery) {
-                throw new BusinessRuleException('Couriers can only be assigned to delivery orders.', 422);
-            }
-
-            if (in_array($lockedOrder->status, [Purchase::STATUS_CANCELLED, Purchase::STATUS_REFUNDED], true)) {
-                throw new BusinessRuleException('Cannot assign courier to a cancelled or refunded order.', 422);
-            }
-
-            /** @var DeliveryMan $courier */
-            $courier = DeliveryMan::findOrFail((int) $validated['courier_id']);
-
-            if (! (bool) $courier->is_active) {
-                throw new BusinessRuleException('Selected courier is inactive.', 422);
-            }
-
-            $lockedOrder->update([
-                'DeliveryMen_DeliveryMenID' => $courier->DeliveryMenID,
-            ]);
-
-            OrderStatusHistory::create([
-                'purchase_id' => $lockedOrder->PurchaseID,
-                'from_status' => $lockedOrder->status,
-                'to_status' => $lockedOrder->status,
-                'changed_by' => $request->user()->UserID,
-                'stock_effect' => OrderStatusHistory::STOCK_NONE,
-                'note' => $validated['note']
-                    ?? sprintf('Assigned courier #%d (%s %s)', $courier->DeliveryMenID, $courier->DeliveryMenFirstName, $courier->DeliveryMenLastName),
-                'created_at' => now(),
-            ]);
-
-            return $lockedOrder->fresh(['products', 'appliedDiscounts', 'statusHistories', 'deliveryMan']);
-        });
+        $updated = $this->orderService->assignCourier(
+            $purchase,
+            (int) $validated['courier_id'],
+            $request->user(),
+            $validated['note'] ?? null
+        );
 
         return new OrderResource($updated);
     }

@@ -18,6 +18,8 @@
 !app/Http/Controllers/Admin/*.php
 !app/Http/Controllers/Api/
 !app/Http/Controllers/Api/*.php
+!app/Http/Controllers/Web/
+!app/Http/Controllers/Web/*.php
 !app/Http/Middleware/
 !app/Http/Middleware/*.php
 !app/Http/Requests/
@@ -57,12 +59,21 @@
 !database/sql/
 !database/sql/*.sql
 
-# Frontend assets
+# Frontend assets & Blade views
+!public/
+!public/css/
+!public/css/*.css
+!public/images/
+!public/images/*
 !resources/
 !resources/css/
-!resources/css/app.css
+!resources/css/*.css
+!resources/images/
+!resources/images/*
 !resources/js/
 !resources/js/app.js
+!resources/views/
+!resources/views/**
 
 # Automated tests (8+ unit/integration business-rule & stored-procedure tests)
 !tests/
