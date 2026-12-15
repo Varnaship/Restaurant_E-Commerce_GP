@@ -13,21 +13,21 @@
 <body>
     @include('partials.header')
 
-    @if (session('success'))
+    <?php if (session('success')): ?>
         <div class="flash-banner flash-success" role="status">{{ session('success') }}</div>
-    @endif
+    <?php endif; ?>
 
-    @if (session('error'))
+    <?php if (session('error')): ?>
         <div class="flash-banner flash-error" role="alert">{{ session('error') }}</div>
-    @endif
+    <?php endif; ?>
 
-    @if ($errors->any())
+    <?php if ($errors->any()): ?>
         <div class="flash-banner flash-error" role="alert">
-            @foreach ($errors->all() as $error)
+            <?php foreach ($errors->all() as $error): ?>
                 <div>{{ $error }}</div>
-            @endforeach
+            <?php endforeach; ?>
         </div>
-    @endif
+    <?php endif; ?>
 
     @yield('content')
 

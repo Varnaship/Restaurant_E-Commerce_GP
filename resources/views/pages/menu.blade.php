@@ -10,15 +10,15 @@
 @section('content')
     <main class="menu-main">
         <nav class="category-nav" aria-label="Menu categories">
-            @foreach ($categories as $category)
-                @if ($hasFilters)
+            <?php foreach ($categories as $category):
+                if ($hasFilters): ?>
                     <a href="{{ route('menu', array_merge(request()->query(), ['category' => $category->CategoryID])) }}">
                         {{ $category->CategoryName }}
                     </a>
-                @else
+                <?php else: ?>
                     <a href="#category-{{ $category->CategoryID }}">{{ $category->CategoryName }}</a>
-                @endif
-            @endforeach
+                <?php endif;
+             endforeach; ?>
         </nav>
 
         <form class="filter-bar" method="GET" action="{{ route('menu') }}">
@@ -31,11 +31,11 @@
                 <label for="filter-category">Category</label>
                 <select id="filter-category" name="category">
                     <option value="">All categories</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->CategoryID }}" @selected($filters['category'] === $category->CategoryID)>
+                    <?php foreach ($categories as $category): ?>
+                        <option value="{{ $category->CategoryID }}" <?= $filters['category'] === $category->CategoryID ? 'selected' : '' ?>>
                             {{ $category->CategoryName }}
                         </option>
-                    @endforeach
+                    <?php endforeach; ?>
                 </select>
             </div>
 
@@ -52,29 +52,29 @@
             <div class="filter-field" style="flex: 1 1 260px;">
                 <span>Exclude allergens</span>
                 <div class="allergen-pills">
-                    @foreach ($allergens as $allergen)
+                    <?php foreach ($allergens as $allergen): ?>
                         <label class="allergen-pill">
                             <input
                                 type="checkbox"
                                 name="exclude_allergens[]"
                                 value="{{ $allergen->AllergenID }}"
-                                @checked(in_array($allergen->AllergenID, $filters['exclude_allergens'], true))
+                                <?= in_array($allergen->AllergenID, $filters['exclude_allergens'], true) ? 'checked' : '' ?>
                             >
                             {{ $allergen->AllergenName }}
                         </label>
-                    @endforeach
+                    <?php endforeach; ?>
                 </div>
             </div>
 
             <div style="display:flex; gap:8px;">
                 <button class="btn-green" type="submit">Apply Filters</button>
-                @if ($hasFilters)
+                <?php if ($hasFilters): ?>
                     <a class="btn-secondary" href="{{ route('menu') }}">Reset</a>
-                @endif
+                <?php endif; ?>
             </div>
         </form>
 
-        @if ($deals->isNotEmpty() && ! $hasFilters)
+        <?php if ($deals->isNotEmpty() && ! $hasFilters): ?>
             <section class="deals-section" aria-labelledby="deals-title">
                 <div class="section-heading">
                     <div>
@@ -88,37 +88,36 @@
                 </div>
 
                 <div class="deals-track" role="region" aria-roledescription="carousel" aria-label="Deals of the week">
-                    @php
+                    <?php
                         $dealThemes = ['deal-pizza', 'deal-lunch', 'deal-salad'];
-                    @endphp
-                    @foreach ($deals as $index => $deal)
+                     foreach ($deals as $index => $deal): ?>
                         <article class="deal-card {{ $dealThemes[$index % count($dealThemes)] }}">
                             <span class="deal-label">Promo code</span>
                             <h3>{{ $deal->PromoCodeName }}</h3>
                             <p>
-                                @if ($deal->discount_type === \App\Models\PromoCode::TYPE_PERCENT)
+                                <?php if ($deal->discount_type === \App\Models\PromoCode::TYPE_PERCENT): ?>
                                     Save {{ number_format((float) $deal->discount_value, 0) }}% on orders
-                                @else
+                                <?php else: ?>
                                     Save {{ number_format((float) $deal->discount_value, 2) }} BGN off your order
-                                @endif
-                                @if ((float) $deal->min_order_amount > 0)
+                                <?php endif;
+                                 if ((float) $deal->min_order_amount > 0): ?>
                                     over {{ number_format((float) $deal->min_order_amount, 2) }} BGN.
-                                @else
+                                <?php else: ?>
                                     with no minimum spend.
-                                @endif
+                                <?php endif; ?>
                             </p>
                             <p class="deal-price">
                                 Use code: {{ $deal->PromoCodeName }}
                             </p>
                             <a href="{{ route('menu.deal', $deal) }}">See the deal <span aria-hidden="true">&rarr;</span></a>
                         </article>
-                    @endforeach
+                    <?php endforeach; ?>
                 </div>
             </section>
-        @endif
+        <?php endif; ?>
 
         <div class="product-catalog">
-            @if ($hasFilters)
+            <?php if ($hasFilters): ?>
                 <section class="product-category" aria-labelledby="filtered-title">
                     <div class="section-heading">
                         <div>
@@ -127,11 +126,11 @@
                         </div>
                     </div>
 
-                    @if ($filteredProducts->isEmpty())
+                    <?php if ($filteredProducts->isEmpty()): ?>
                         <p>No dishes matched your filters. Try adjusting your search or allergen selection.</p>
-                    @else
+                    <?php else: ?>
                         <div class="product-grid">
-                            @foreach ($filteredProducts as $product)
+                            <?php foreach ($filteredProducts as $product): ?>
                                 <a class="product-card" href="{{ route('menu.item', $product) }}">
                                     <span class="product-image">
                                         <img src="{{ route('menu.image', $product) }}" alt="{{ $product->ProductName }}" loading="lazy">
@@ -142,25 +141,24 @@
                                         <b>{{ number_format((float) $product->ProductPrice, 2) }} {{ $product->currency }}</b>
                                     </span>
                                 </a>
-                            @endforeach
+                            <?php endforeach; ?>
                         </div>
 
                         <div class="pagination-wrap">
                             {{ $filteredProducts->links() }}
                         </div>
-                    @endif
+                    <?php endif; ?>
                 </section>
-            @else
-                @foreach ($categorizedSections as $category)
+            <?php else:
+                 foreach ($categorizedSections as $category): ?>
                     <section class="product-category" id="category-{{ $category->CategoryID }}" aria-labelledby="cat-title-{{ $category->CategoryID }}">
                         <div class="section-heading">
                             <div>
-                                <p class="menu-eyebrow">Fresh from our kitchen</p>
                                 <h2 id="cat-title-{{ $category->CategoryID }}">{{ $category->CategoryName }}</h2>
                             </div>
                         </div>
                         <div class="product-grid">
-                            @foreach ($category->products as $product)
+                            <?php foreach ($category->products as $product): ?>
                                 <a class="product-card" href="{{ route('menu.item', $product) }}">
                                     <span class="product-image">
                                         <img src="{{ route('menu.image', $product) }}" alt="{{ $product->ProductName }}" loading="lazy">
@@ -171,11 +169,11 @@
                                         <b>{{ number_format((float) $product->ProductPrice, 2) }} {{ $product->currency }}</b>
                                     </span>
                                 </a>
-                            @endforeach
+                            <?php endforeach; ?>
                         </div>
                     </section>
-                @endforeach
-            @endif
+                <?php endforeach;
+                 endif; ?>
         </div>
     </main>
 @endsection
