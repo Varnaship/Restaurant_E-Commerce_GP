@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "C:\\PHP\\php.exe",
+            "args": [
+                "C:\\Programing\\WEB_Project\\Restaurant_E-Commerce_GP\\Restaurant_E-Commerce_GP\\artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

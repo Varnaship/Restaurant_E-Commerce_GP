@@ -1,89 +1,43 @@
-# Ignore everything by default
-*
+# Dependencies
+vendor/
+node_modules/
 
-# Always track .gitignore, composer files, and test configuration
-!.gitignore
-!composer.json
-!composer.lock
-!phpunit.xml
+# Environment and secret files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.envrc
+.envrc.*
 
-# Core app modifications & E-Commerce domain code (MySQL / Task 31)
-!app/
-!app/Exceptions/
-!app/Exceptions/*.php
-!app/Http/
-!app/Http/Controllers/
-!app/Http/Controllers/*.php
-!app/Http/Controllers/Admin/
-!app/Http/Controllers/Admin/*.php
-!app/Http/Controllers/Api/
-!app/Http/Controllers/Api/*.php
-!app/Http/Controllers/Web/
-!app/Http/Controllers/Web/*.php
-!app/Http/Middleware/
-!app/Http/Middleware/*.php
-!app/Http/Requests/
-!app/Http/Requests/**
-!app/Http/Resources/
-!app/Http/Resources/*.php
-!app/Jobs/
-!app/Jobs/*.php
-!app/Models/
-!app/Models/*.php
-!app/Policies/
-!app/Policies/*.php
-!app/Providers/
-!app/Providers/AppServiceProvider.php
-!app/Services/
-!app/Services/*.php
-!app/Support/
-!app/Support/*.php
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
 
-# Bootstrap, config, & routing configuration (API routes, middleware, rate limiting)
-!bootstrap/
-!bootstrap/app.php
-!config/
-!config/sanctum.php
-!routes/
-!routes/web.php
-!routes/api.php
+# Laravel generated files and logs
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/public/build/
+/public/hot
+/storage/framework/
+/storage/logs/*
+!/storage/logs/.gitignore
 
-# Database (task migrations, seeders, factories, and MySQL stored procedure scripts)
-!database/
-!database/factories/
-!database/factories/*.php
-!database/migrations/
-!database/migrations/20*_*.php
-!database/seeders/
-!database/seeders/*.php
-!database/sql/
-!database/sql/*.sql
+# Database files
+*.sqlite
+*.sqlite-*
+*.db
 
-# Frontend assets & Blade views
-!public/
-!public/css/
-!public/css/*.css
-!public/images/
-!public/images/*
-!resources/
-!resources/css/
-!resources/css/*.css
-!resources/images/
-!resources/images/*
-!resources/js/
-!resources/js/app.js
-!resources/views/
-!resources/views/**
+# Tool caches
+.phpunit.cache/
+.phpunit.result.cache
 
-# Automated tests (8+ unit/integration business-rule & stored-procedure tests)
-!tests/
-!tests/Pest.php
-!tests/TestCase.php
-!tests/Feature/
-!tests/Feature/**
-!tests/Unit/
-!tests/Unit/**
-
-# Project documentation (ER diagram, data dictionary, 3NF justification, run guide)
-!docs/
-!docs/**
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
