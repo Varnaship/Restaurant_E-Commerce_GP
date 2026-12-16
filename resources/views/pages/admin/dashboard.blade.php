@@ -18,13 +18,13 @@
             <section class="data-card">
                 <h2>Add Product (Stored Procedure)</h2>
                 <form action="{{ route('admin.products.store') }}" method="POST" style="display:grid; gap:10px;">
-                    @csrf
+                    <?= csrf_field() ?>
                     <div class="filter-field">
                         <label for="p-cat">Category</label>
                         <select id="p-cat" name="category_id" required>
-                            @foreach ($categories as $category)
+                            <?php foreach ($categories as $category): ?>
                                 <option value="{{ $category->CategoryID }}">{{ $category->CategoryName }}</option>
-                            @endforeach
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="filter-field">
@@ -56,12 +56,12 @@
                     <div class="filter-field">
                         <span>Allergens</span>
                         <div class="allergen-pills">
-                            @foreach ($allergens as $allergen)
+                            <?php foreach ($allergens as $allergen): ?>
                                 <label class="allergen-pill">
                                     <input type="checkbox" name="allergen_ids[]" value="{{ $allergen->AllergenID }}">
                                     {{ $allergen->AllergenName }}
                                 </label>
-                            @endforeach
+                            <?php endforeach; ?>
                         </div>
                     </div>
                     <button class="btn-green" type="submit">Save Product</button>
@@ -71,7 +71,7 @@
             <section class="data-card">
                 <h2>Add Promo Code</h2>
                 <form action="{{ route('admin.discounts.store') }}" method="POST" style="display:grid; gap:10px;">
-                    @csrf
+                    <?= csrf_field() ?>
                     <div class="filter-field">
                         <label for="d-code">Code</label>
                         <input id="d-code" type="text" name="code" placeholder="SPRING15" required>
@@ -195,7 +195,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($reportData['revenueByCategory'] as $row)
+                    <?php foreach ($reportData['revenueByCategory'] as $row): ?>
                         <tr>
                             <td>{{ $row['category_name'] }}</td>
                             <td>{{ $row['order_count'] }}</td>
@@ -203,7 +203,7 @@
                             <td>{{ number_format((float) $row['gross_revenue'], 2) }}</td>
                             <td>{{ number_format((float) $row['avg_unit_price'], 2) }}</td>
                         </tr>
-                    @endforeach
+                    <?php endforeach; ?>
                 </tbody>
             </table>
 
@@ -218,14 +218,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($reportData['topProducts'] as $row)
+                    <?php foreach ($reportData['topProducts'] as $row): ?>
                         <tr>
                             <td>{{ $row['product_name'] }}</td>
                             <td>{{ $row['order_count'] }}</td>
                             <td>{{ $row['total_units_sold'] }}</td>
                             <td>{{ number_format((float) $row['total_revenue'], 2) }}</td>
                         </tr>
-                    @endforeach
+                    <?php endforeach; ?>
                 </tbody>
             </table>
 
@@ -240,14 +240,14 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($reportData['lowStock'] as $row)
+                    <?php foreach ($reportData['lowStock'] as $row): ?>
                         <tr>
                             <td>{{ $row['product_name'] }}</td>
                             <td>{{ $row['stock_qty'] }}</td>
                             <td>{{ number_format((float) $row['price'], 2) }} {{ $row['currency'] }}</td>
                             <td>{{ $row['categories'] }}</td>
                         </tr>
-                    @endforeach
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </section>
@@ -266,7 +266,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($products as $product)
+                    <?php foreach ($products as $product): ?>
                         <tr>
                             <td>#{{ $product->ProductID }}</td>
                             <td>{{ $product->ProductName }}</td>
@@ -274,18 +274,18 @@
                             <td>{{ $product->stock_qty }}</td>
                             <td>{{ $product->is_archived ? 'Archived' : ($product->is_active ? 'Active' : 'Inactive') }}</td>
                             <td>
-                                @can('delete', $product)
-                                    @if (! $product->is_archived)
+                                <?php if (auth()->user()->can('delete', $product)): ?>
+                                    <?php if (! $product->is_archived): ?>
                                         <form action="{{ route('admin.products.archive', $product) }}" method="POST">
-                                            @csrf
-                                            @method('DELETE')
+                                            <?= csrf_field() ?>
+                                            <?= method_field('DELETE') ?>
                                             <button class="btn-primary" type="submit">Archive</button>
                                         </form>
-                                    @endif
-                                @endcan
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </td>
                         </tr>
-                    @endforeach
+                    <?php endforeach; ?>
                 </tbody>
             </table>
             <div class="pagination-wrap">

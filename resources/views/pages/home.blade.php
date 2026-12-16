@@ -21,14 +21,13 @@
 
         <section class="flavor-section" aria-labelledby="flavor-title">
             <div class="flavor-copy">
-                <p class="section-quote">Made with care</p>
                 <h2 id="flavor-title">Fresh from our kitchen to your table.</h2>
                 <p>
                     At Food Chain Varnaship, every meal starts with ingredients we love
                     and a passion for bringing people together. From the first bite to
                     the last, we make room for bold flavors and feel-good moments.
                 </p>
-                <a class="text-link" href="{{ route('menu') }}">Find your new favorite <span aria-hidden="true">&rarr;</span></a>
+                <a class="text-link" href="{{ route('menu') }}">Check out the menu <span aria-hidden="true">&rarr;</span></a>
             </div>
             <div class="flavor-image-wrap">
                 <img

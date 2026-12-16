@@ -16,17 +16,17 @@
                 <p class="menu-eyebrow">Weekly promo code</p>
                 <h1 id="deal-title">{{ $deal->PromoCodeName }}</h1>
                 <p>
-                    @if ($deal->discount_type === \App\Models\PromoCode::TYPE_PERCENT)
+                    <?php if ($deal->discount_type === \App\Models\PromoCode::TYPE_PERCENT): ?>
                         Discount: <strong>{{ number_format((float) $deal->discount_value, 0) }}%</strong> off your order.
-                    @else
+                    <?php else: ?>
                         Discount: <strong>{{ number_format((float) $deal->discount_value, 2) }} BGN</strong> off your order.
-                    @endif
+                    <?php endif; ?>
                 </p>
                 <p>
                     <strong>Minimum order:</strong> {{ number_format((float) $deal->min_order_amount, 2) }} BGN
-                    @if ($deal->valid_to)
+                    <?php if ($deal->valid_to): ?>
                         &bull; <strong>Valid until:</strong> {{ $deal->valid_to->format('Y-m-d') }}
-                    @endif
+                    <?php endif; ?>
                 </p>
 
                 @if ($deal->scopedCategories->isNotEmpty())
@@ -52,17 +52,17 @@
                     </ul>
                 @endif
 
-                @if ($deal->products->isNotEmpty())
+                <?php if ($deal->products->isNotEmpty()): ?>
                     <p><strong>Featured dishes:</strong></p>
                     <ul>
-                        @foreach ($deal->products as $product)
+                        <?php foreach ($deal->products as $product): ?>
                             <li>
                                 <a href="{{ route('menu.item', $product) }}">{{ $product->ProductName }}</a>
                                 ({{ number_format((float) $product->ProductPrice, 2) }} {{ $product->currency }})
                             </li>
-                        @endforeach
+                        <?php endforeach; ?>
                     </ul>
-                @endif
+                <?php endif; ?>
 
                 <a class="item-back-link" href="{{ route('menu') }}">Back to the menu</a>
             </div>

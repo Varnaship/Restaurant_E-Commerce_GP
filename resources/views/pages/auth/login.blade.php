@@ -13,7 +13,7 @@
                 <p class="menu-eyebrow">Existing customer or staff</p>
                 <h1 id="login-heading">Login</h1>
                 <form action="{{ route('login.post') }}" method="POST" style="display:grid; gap:14px;">
-                    @csrf
+                    <?= csrf_field() ?>
                     <div class="filter-field">
                         <label for="login-email">Email</label>
                         <input id="login-email" type="email" name="email" value="{{ old('email') }}" required>
@@ -37,7 +37,7 @@
                 <p class="menu-eyebrow">New here?</p>
                 <h2 id="register-heading">Create Customer Account</h2>
                 <form action="{{ route('register.post') }}" method="POST" style="display:grid; gap:12px;">
-                    @csrf
+                    <?= csrf_field() ?>
                     <div class="filter-field">
                         <label for="reg-first">First Name</label>
                         <input id="reg-first" type="text" name="first_name" value="{{ old('first_name') }}" required>
@@ -57,9 +57,9 @@
                     <div class="filter-field">
                         <label for="reg-city">City</label>
                         <select id="reg-city" name="city_id">
-                            @foreach ($cities as $city)
+                            <?php foreach ($cities as $city): ?>
                                 <option value="{{ $city->CityID }}">{{ $city->CityName }}</option>
-                            @endforeach
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="filter-field">

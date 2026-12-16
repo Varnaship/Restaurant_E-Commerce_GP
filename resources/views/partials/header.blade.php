@@ -20,20 +20,20 @@
     </form>
 
     <div class="header-actions">
-        @auth
-            <a class="header-user-link" href="{{ route('orders.index') }}">Orders ({{ auth()->user()->UserFirstName }})</a>
-            @if (auth()->user()->hasRole('admin', 'manager'))
+        <?php if (auth()->check()): ?>
+            <a class="header-user-link" href="{{ route('orders.index') }}">Orders</a>
+            <?php if (auth()->user()->hasRole('admin', 'manager')): ?>
                 <a class="header-user-link" href="{{ route('admin.dashboard') }}">Admin</a>
-            @endif
+            <?php endif; ?>
             <form action="{{ route('logout') }}" method="POST" style="margin:0;">
-                @csrf
+                <?= csrf_field() ?>
                 <button class="login-button" type="submit">Logout</button>
             </form>
-        @else
+        <?php else: ?>
             <a class="login-button" href="{{ route('login') }}">Login</a>
-        @endauth
+        <?php endif; ?>
 
-        @php
+        <?php
             $cartCount = 0;
             if (auth()->check()) {
                 $activeCart = \App\Models\Cart::where('user_id', auth()->user()->UserID)
@@ -42,12 +42,12 @@
                     ->first();
                 $cartCount = (int) ($activeCart?->items_sum_quantity ?? 0);
             }
-        @endphp
+        ?>
         <a class="cart-button" aria-label="View cart" href="{{ route('cart.index') }}">
             <img src="{{ asset('images/ShoppingCart.jpg') }}" alt="Cart">
-            @if ($cartCount > 0)
+            <?php if ($cartCount > 0): ?>
                 <span class="cart-badge">{{ $cartCount }}</span>
-            @endif
+            <?php endif; ?>
         </a>
     </div>
 </header>
