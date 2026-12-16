@@ -34,9 +34,10 @@ class WebAdminController extends Controller
 
         return view('pages.admin.dashboard', [
             'products' => Product::with(['categories', 'allergens'])->orderByDesc('ProductID')->paginate(10),
+            'allProducts' => Product::where('is_archived', false)->orderBy('ProductName')->get(),
             'categories' => Category::orderBy('CategoryName')->get(),
             'allergens' => Allergen::orderBy('AllergenName')->get(),
-            'promoCodes' => PromoCode::orderByDesc('PromoCodeID')->get(),
+            'promoCodes' => PromoCode::with(['scopedProducts', 'scopedCategories'])->orderByDesc('PromoCodeID')->get(),
             'filters' => ['from' => $from, 'to' => $to],
             'reportData' => [
                 'revenueByCategory' => $this->reports->revenueByCategory($from, $to, null, null),
@@ -97,7 +98,7 @@ class WebAdminController extends Controller
 
         $validated = $request->validated();
 
-        PromoCode::create([
+        $promo = PromoCode::create([
             'PromoCodeName' => $validated['code'],
             'PromoCodeUses' => $validated['usage_limit'] ?? null,
             'discount_type' => $validated['discount_type'],
@@ -109,6 +110,11 @@ class WebAdminController extends Controller
             'valid_to' => $validated['valid_to'] ?? null,
             'is_active' => $validated['is_active'] ?? true,
         ]);
+
+        $promo->syncScopes(
+            $validated['product_ids'] ?? null,
+            $validated['category_ids'] ?? null
+        );
 
         return back()->with('success', "Promo code '{$validated['code']}' created.");
     }

@@ -40,6 +40,7 @@ class MenuController extends Controller
         $allergens = Allergen::orderBy('AllergenName')->get();
 
         $deals = PromoCode::query()
+            ->with(['scopedProducts:ProductID,ProductName', 'scopedCategories:CategoryID,CategoryName'])
             ->where('is_active', true)
             ->where(function ($q): void {
                 $q->whereNull('valid_from')->orWhere('valid_from', '<=', now());
@@ -140,9 +141,17 @@ class MenuController extends Controller
      */
     public function showDeal(PromoCode $promoCode): View
     {
-        $promoCode->load(['products' => function ($q): void {
-            $q->where('is_active', true)->where('is_archived', false);
-        }]);
+        $promoCode->load([
+            'products' => function ($q): void {
+                $q->where('is_active', true)->where('is_archived', false);
+            },
+            'scopedProducts' => function ($q): void {
+                $q->where('is_active', true)->where('is_archived', false);
+            },
+            'scopedCategories' => function ($q): void {
+                $q->where('is_active', true);
+            },
+        ]);
 
         return view('pages.deal', [
             'deal' => $promoCode,

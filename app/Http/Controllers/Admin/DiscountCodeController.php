@@ -22,7 +22,11 @@ class DiscountCodeController extends Controller
 
         $perPage = min(50, max(1, (int) $request->integer('per_page', 15)));
 
-        return PromoCodeResource::collection(PromoCode::orderByDesc('PromoCodeID')->paginate($perPage));
+        return PromoCodeResource::collection(
+            PromoCode::with(['scopedProducts:ProductID,ProductName', 'scopedCategories:CategoryID,CategoryName'])
+                ->orderByDesc('PromoCodeID')
+                ->paginate($perPage)
+        );
     }
 
     /**
@@ -47,6 +51,12 @@ class DiscountCodeController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
+        $promo->syncScopes(
+            $validated['product_ids'] ?? null,
+            $validated['category_ids'] ?? null
+        );
+        $promo->load(['scopedProducts:ProductID,ProductName', 'scopedCategories:CategoryID,CategoryName']);
+
         return (new PromoCodeResource($promo))->response()->setStatusCode(201);
     }
 
@@ -56,6 +66,8 @@ class DiscountCodeController extends Controller
     public function show(PromoCode $discountCode): PromoCodeResource
     {
         Gate::authorize('viewAny', PromoCode::class);
+
+        $discountCode->load(['scopedProducts:ProductID,ProductName', 'scopedCategories:CategoryID,CategoryName']);
 
         return new PromoCodeResource($discountCode);
     }
@@ -81,7 +93,14 @@ class DiscountCodeController extends Controller
             'is_active' => $validated['is_active'] ?? $discountCode->is_active,
         ]);
 
-        return new PromoCodeResource($discountCode->fresh());
+        $discountCode->syncScopes(
+            array_key_exists('product_ids', $validated) ? ($validated['product_ids'] ?? []) : null,
+            array_key_exists('category_ids', $validated) ? ($validated['category_ids'] ?? []) : null
+        );
+
+        return new PromoCodeResource(
+            $discountCode->fresh(['scopedProducts:ProductID,ProductName', 'scopedCategories:CategoryID,CategoryName'])
+        );
     }
 
     /**

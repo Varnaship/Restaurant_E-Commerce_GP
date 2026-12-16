@@ -29,6 +29,29 @@
                     @endif
                 </p>
 
+                @if ($deal->scopedCategories->isNotEmpty())
+                    <p><strong>Applies to categories:</strong></p>
+                    <ul>
+                        @foreach ($deal->scopedCategories as $category)
+                            <li>
+                                <a href="{{ route('menu', ['category' => $category->CategoryID]) }}">{{ $category->CategoryName }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                @if ($deal->scopedProducts->isNotEmpty())
+                    <p><strong>Applies to dishes:</strong></p>
+                    <ul>
+                        @foreach ($deal->scopedProducts as $product)
+                            <li>
+                                <a href="{{ route('menu.item', $product) }}">{{ $product->ProductName }}</a>
+                                ({{ number_format((float) $product->ProductPrice, 2) }} {{ $product->currency }})
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
                 @if ($deal->products->isNotEmpty())
                     <p><strong>Featured dishes:</strong></p>
                     <ul>

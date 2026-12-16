@@ -101,10 +101,23 @@
                                 @else
                                     Save {{ number_format((float) $deal->discount_value, 2) }} BGN off your order
                                 @endif
+                                @if ($deal->isScoped())
+                                    Valid on
+                                    @if ($deal->scopedCategories->isNotEmpty())
+                                        {{ $deal->scopedCategories->pluck('CategoryName')->implode(', ') }}
+                                    @endif
+                                    @if ($deal->scopedCategories->isNotEmpty() && $deal->scopedProducts->isNotEmpty())
+                                        and
+                                    @endif
+                                    @if ($deal->scopedProducts->isNotEmpty())
+                                        {{ $deal->scopedProducts->pluck('ProductName')->implode(', ') }}
+                                    @endif
+                                    items.
+                                @endif
                                 @if ((float) $deal->min_order_amount > 0)
-                                    over {{ number_format((float) $deal->min_order_amount, 2) }} BGN.
+                                    Min spend {{ number_format((float) $deal->min_order_amount, 2) }} BGN.
                                 @else
-                                    with no minimum spend.
+                                    No minimum spend.
                                 @endif
                             </p>
                             <p class="deal-price">

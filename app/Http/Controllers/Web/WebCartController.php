@@ -36,7 +36,7 @@ class WebCartController extends Controller
 
         if ($promoCode !== '' && $cart->items->isNotEmpty()) {
             try {
-                $discountPreview = $this->discountService->validateAndCalculate($promoCode, $subtotal);
+                $discountPreview = $this->discountService->validateAndCalculate($promoCode, $subtotal, $cart);
             } catch (BusinessRuleException $e) {
                 $discountError = $e->getMessage();
             }

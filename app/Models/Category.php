@@ -45,4 +45,19 @@ class Category extends Model
             'Product_ProductID'
         );
     }
+
+    /**
+     * Get promo codes explicitly scoped to this category.
+     *
+     * @return BelongsToMany<PromoCode, $this>
+     */
+    public function promoCodes(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            PromoCode::class,
+            'promocode_categories',
+            'category_id',
+            'promocode_id'
+        );
+    }
 }

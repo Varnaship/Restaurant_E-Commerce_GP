@@ -91,6 +91,21 @@ class Product extends Model
     }
 
     /**
+     * Get promo codes explicitly scoped to this product.
+     *
+     * @return BelongsToMany<PromoCode, $this>
+     */
+    public function scopedPromoCodes(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            PromoCode::class,
+            'promocode_products',
+            'product_id',
+            'promocode_id'
+        );
+    }
+
+    /**
      * Get purchases containing this product.
      *
      * @return BelongsToMany<Purchase, $this>

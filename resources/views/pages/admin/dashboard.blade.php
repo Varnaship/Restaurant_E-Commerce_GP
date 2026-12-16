@@ -99,10 +99,80 @@
                             <input id="d-lim" type="number" min="1" name="usage_limit">
                         </div>
                     </div>
+                    <div class="filter-field">
+                        <span>Restrict to Categories (optional)</span>
+                        <div class="allergen-pills">
+                            @foreach ($categories as $category)
+                                <label class="allergen-pill">
+                                    <input type="checkbox" name="category_ids[]" value="{{ $category->CategoryID }}">
+                                    {{ $category->CategoryName }}
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="filter-field">
+                        <span>Restrict to Products (optional)</span>
+                        <div class="allergen-pills">
+                            @foreach ($allProducts as $productOption)
+                                <label class="allergen-pill">
+                                    <input type="checkbox" name="product_ids[]" value="{{ $productOption->ProductID }}">
+                                    {{ $productOption->ProductName }}
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
                     <button class="btn-primary" type="submit">Create Promo Code</button>
                 </form>
             </section>
         </div>
+
+        <section class="data-card">
+            <h2>Promo Codes</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Discount</th>
+                        <th>Min Eligible</th>
+                        <th>Scope</th>
+                        <th>Used</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($promoCodes as $promo)
+                        <tr>
+                            <td><strong>{{ $promo->PromoCodeName }}</strong></td>
+                            <td>
+                                @if ($promo->discount_type === \App\Models\PromoCode::TYPE_PERCENT)
+                                    {{ number_format((float) $promo->discount_value, 0) }}%
+                                @else
+                                    {{ number_format((float) $promo->discount_value, 2) }} BGN
+                                @endif
+                            </td>
+                            <td>{{ number_format((float) $promo->min_order_amount, 2) }} BGN</td>
+                            <td>
+                                @if (! $promo->isScoped())
+                                    All items (order-wide)
+                                @else
+                                    @if ($promo->scopedCategories->isNotEmpty())
+                                        Categories: {{ $promo->scopedCategories->pluck('CategoryName')->implode(', ') }}
+                                    @endif
+                                    @if ($promo->scopedCategories->isNotEmpty() && $promo->scopedProducts->isNotEmpty())
+                                        &bull;
+                                    @endif
+                                    @if ($promo->scopedProducts->isNotEmpty())
+                                        Products: {{ $promo->scopedProducts->pluck('ProductName')->implode(', ') }}
+                                    @endif
+                                @endif
+                            </td>
+                            <td>{{ $promo->used_count }}{{ $promo->usage_limit ? ' / ' . $promo->usage_limit : '' }}</td>
+                            <td>{{ $promo->is_active ? 'Active' : 'Inactive' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </section>
 
         <section class="data-card">
             <h2>Reports Summary (10 Live Reports)</h2>

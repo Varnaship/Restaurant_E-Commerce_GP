@@ -80,6 +80,9 @@
                             <p style="color:#029E1E;">
                                 <strong>Discount ({{ $discountPreview['promo_code']->PromoCodeName }}):</strong>
                                 -{{ number_format($discountPreview['discount_amount'], 2) }} {{ $cart->currency }}
+                                @if ($discountPreview['eligible_subtotal'] < $subtotal)
+                                    <span>(applied to {{ number_format($discountPreview['eligible_subtotal'], 2) }} {{ $cart->currency }} eligible items)</span>
+                                @endif
                             </p>
                             <p style="font-size:1.2rem;">
                                 <strong>Total:</strong> {{ number_format($discountPreview['final_total'], 2) }} {{ $cart->currency }}
