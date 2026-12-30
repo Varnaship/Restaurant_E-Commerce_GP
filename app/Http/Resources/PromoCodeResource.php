@@ -29,6 +29,22 @@ class PromoCodeResource extends JsonResource
             'valid_from' => $this->valid_from?->toIso8601String(),
             'valid_to' => $this->valid_to?->toIso8601String(),
             'is_active' => (bool) $this->is_active,
+            'scope' => $this->when(
+                $this->relationLoaded('scopedProducts') || $this->relationLoaded('scopedCategories'),
+                fn (): string => $this->isScoped() ? 'scoped' : 'order'
+            ),
+            'products' => $this->whenLoaded('scopedProducts', function (): array {
+                return $this->scopedProducts->map(static fn ($product): array => [
+                    'id' => $product->ProductID,
+                    'name' => $product->ProductName,
+                ])->values()->all();
+            }),
+            'categories' => $this->whenLoaded('scopedCategories', function (): array {
+                return $this->scopedCategories->map(static fn ($category): array => [
+                    'id' => $category->CategoryID,
+                    'name' => $category->CategoryName,
+                ])->values()->all();
+            }),
         ];
     }
 }

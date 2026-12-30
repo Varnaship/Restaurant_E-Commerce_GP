@@ -51,6 +51,10 @@ class DiscountCodeRequest extends FormRequest
             'valid_from' => ['nullable', 'date'],
             'valid_to' => ['nullable', 'date', 'after_or_equal:valid_from'],
             'is_active' => ['sometimes', 'boolean'],
+            'product_ids' => ['nullable', 'array'],
+            'product_ids.*' => ['integer', 'distinct', 'exists:product,ProductID'],
+            'category_ids' => ['nullable', 'array'],
+            'category_ids.*' => ['integer', 'distinct', 'exists:category,CategoryID'],
         ];
 
         if ($this->input('discount_type') === PromoCode::TYPE_PERCENT) {
