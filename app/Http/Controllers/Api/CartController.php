@@ -84,7 +84,8 @@ class CartController extends Controller
 
         $result = $this->discountService->validateAndCalculate(
             (string) $request->validated('discount_code'),
-            $subtotal
+            $subtotal,
+            $cart
         );
 
         return response()->json([
@@ -92,6 +93,7 @@ class CartController extends Controller
             'discount_type' => $result['promo_code']->discount_type,
             'discount_value' => (float) $result['promo_code']->discount_value,
             'subtotal' => $subtotal,
+            'eligible_subtotal' => $result['eligible_subtotal'],
             'discount_amount' => $result['discount_amount'],
             'final_total' => $result['final_total'],
         ]);

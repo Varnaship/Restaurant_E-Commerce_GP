@@ -146,6 +146,9 @@ BEGIN
     DECLARE v_valid_from DATETIME;
     DECLARE v_valid_to DATETIME;
     DECLARE v_promo_active TINYINT;
+    DECLARE v_has_product_scope INT DEFAULT 0;
+    DECLARE v_has_category_scope INT DEFAULT 0;
+    DECLARE v_eligible_subtotal DECIMAL(10,2) DEFAULT 0.00;
     DECLARE v_addr_exists INT DEFAULT 0;
 
     DECLARE item_cursor CURSOR FOR
@@ -249,14 +252,52 @@ BEGIN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Discount code usage limit has been reached.';
         END IF;
 
-        IF v_subtotal < v_min_order THEN
+        SELECT COUNT(*) INTO v_has_product_scope
+        FROM `promocode_products`
+        WHERE `promocode_id` = v_promo_id;
+
+        SELECT COUNT(*) INTO v_has_category_scope
+        FROM `promocode_categories`
+        WHERE `promocode_id` = v_promo_id;
+
+        IF v_has_product_scope = 0 AND v_has_category_scope = 0 THEN
+            SET v_eligible_subtotal = v_subtotal;
+        ELSE
+            SELECT COALESCE(SUM(ci.`quantity` * p.`ProductPrice`), 0.00)
+            INTO v_eligible_subtotal
+            FROM `cart_items` ci
+            INNER JOIN `product` p ON p.`ProductID` = ci.`product_id`
+            WHERE ci.`cart_id` = p_cart_id
+              AND (
+                  EXISTS (
+                      SELECT 1
+                      FROM `promocode_products` pp
+                      WHERE pp.`promocode_id` = v_promo_id
+                        AND pp.`product_id` = ci.`product_id`
+                  )
+                  OR EXISTS (
+                      SELECT 1
+                      FROM `product_category` pc
+                      INNER JOIN `promocode_categories` pcat
+                          ON pcat.`category_id` = pc.`Category_CategoryID`
+                      WHERE pc.`Product_ProductID` = ci.`product_id`
+                        AND pcat.`promocode_id` = v_promo_id
+                  )
+              );
+
+            IF v_eligible_subtotal <= 0 THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Discount code does not apply to any items in your cart.';
+            END IF;
+        END IF;
+
+        IF v_eligible_subtotal < v_min_order THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Order subtotal does not meet the discount code minimum.';
         END IF;
 
         IF v_discount_type = 'percent' THEN
-            SET v_discount_total = ROUND(v_subtotal * (v_discount_value / 100.0), 2);
+            SET v_discount_total = ROUND(v_eligible_subtotal * (v_discount_value / 100.0), 2);
         ELSE
-            SET v_discount_total = LEAST(v_discount_value, v_subtotal);
+            SET v_discount_total = LEAST(v_discount_value, v_eligible_subtotal);
         END IF;
 
         UPDATE `promocodes`
