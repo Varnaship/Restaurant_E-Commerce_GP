@@ -9,6 +9,18 @@
 
 @section('content')
     <main class="menu-main">
+        <?php
+            $categoryImages = [
+                'pizza' => 'Pizza.webp',
+                'burger' => 'Burger.webp', 'burgers' => 'Burger.webp',
+                'salad' => 'Salad.webp', 'salads' => 'Salad.webp',
+                'drink' => 'Drink.webp', 'drinks' => 'Drink.webp',
+                'dessert' => 'Dessert.jpeg', 'desserts' => 'Dessert.jpeg',
+                'side' => 'Side.webp', 'sides' => 'Side.webp',
+                'pasta' => 'Pasta.webp', 'vegetarian' => 'Vegetarian.webp',
+            ];
+            $categoryImage = static fn ($name) => asset('images/' . ($categoryImages[strtolower(trim($name))] ?? 'restaurant-logo.jpg'));
+        ?>
         <nav class="category-nav" aria-label="Menu categories">
             <?php foreach ($categories as $category):
                 if ($hasFilters): ?>
@@ -146,7 +158,7 @@
                             <?php foreach ($filteredProducts as $product): ?>
                                 <a class="product-card" href="{{ route('menu.item', $product) }}">
                                     <span class="product-image">
-                                        <img src="{{ route('menu.image', $product) }}" alt="{{ $product->ProductName }}" loading="lazy">
+                                        <img src="{{ $categoryImage($filters['category'] ? ($categories->firstWhere('CategoryID', $filters['category'])?->CategoryName ?? '') : ($product->categories->first()?->CategoryName ?? '')) }}" alt="{{ $product->ProductName }}" loading="lazy">
                                     </span>
                                     <span class="product-info">
                                         <strong>{{ $product->ProductName }}</strong>
@@ -174,7 +186,7 @@
                             <?php foreach ($category->products as $product): ?>
                                 <a class="product-card" href="{{ route('menu.item', $product) }}">
                                     <span class="product-image">
-                                        <img src="{{ route('menu.image', $product) }}" alt="{{ $product->ProductName }}" loading="lazy">
+                                        <img src="{{ $categoryImage($category->CategoryName) }}" alt="{{ $product->ProductName }}" loading="lazy">
                                     </span>
                                     <span class="product-info">
                                         <strong>{{ $product->ProductName }}</strong>

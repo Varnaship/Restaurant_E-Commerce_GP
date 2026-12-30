@@ -16,7 +16,7 @@
 
         <div class="two-col-grid">
             <section class="data-card">
-                <h2>Add Product (Stored Procedure)</h2>
+                <h2>Add Product</h2>
                 <form action="{{ route('admin.products.store') }}" method="POST" style="display:grid; gap:10px;">
                     <?= csrf_field() ?>
                     <div class="filter-field">
@@ -175,7 +175,7 @@
         </section>
 
         <section class="data-card">
-            <h2>Reports Summary (10 Live Reports)</h2>
+            <h2>Reports Summary</h2>
             <p>
                 <strong>Active Orders:</strong> {{ $reportData['orderValueStats']['order_count'] }}
                 &bull; <strong>Revenue:</strong> {{ number_format($reportData['orderValueStats']['total_revenue'], 2) }} BGN
@@ -183,7 +183,7 @@
                 &bull; <strong>Min / Max:</strong> {{ number_format($reportData['orderValueStats']['min_order_value'], 2) }} / {{ number_format($reportData['orderValueStats']['max_order_value'], 2) }} BGN
             </p>
 
-            <h3>1. Revenue by Category (Stored Procedure)</h3>
+            <h3>1. Revenue by Category</h3>
             <table class="data-table">
                 <thead>
                     <tr>

@@ -7,10 +7,23 @@
 @endpush
 
 @section('content')
+    <?php
+        $categoryImages = [
+            'pizza' => 'Pizza.webp',
+            'burger' => 'Burger.webp', 'burgers' => 'Burger.webp',
+            'salad' => 'Salad.webp', 'salads' => 'Salad.webp',
+            'drink' => 'Drink.webp', 'drinks' => 'Drink.webp',
+            'dessert' => 'Dessert.jpeg', 'desserts' => 'Dessert.jpeg',
+            'side' => 'Side.webp', 'sides' => 'Side.webp',
+            'pasta' => 'Pasta.webp', 'vegetarian' => 'Vegetarian.webp',
+        ];
+        $categoryName = $product->categories->first()?->CategoryName ?? '';
+        $productImage = asset('images/' . ($categoryImages[strtolower(trim($categoryName))] ?? 'restaurant-logo.jpg'));
+    ?>
     <main class="item-main">
         <section class="item-detail-card" aria-labelledby="item-title">
             <div class="item-detail-image">
-                <img src="{{ route('menu.image', $product) }}" alt="{{ $product->ProductName }}">
+                <img src="{{ $productImage }}" alt="{{ $product->ProductName }}">
             </div>
             <div class="item-detail-copy">
                 <p class="menu-eyebrow">
@@ -22,8 +35,7 @@
                 <p>
                     <strong>Price:</strong> {{ number_format((float) $product->ProductPrice, 2) }} {{ $product->currency }}
                     &bull; <strong>Weight:</strong> {{ $product->ProductWeight }} g
-                    &bull; <strong>Rating:</strong> {{ $product->ProductRating }}/5
-                    &bull; <strong>In stock:</strong> {{ $product->stock_qty }}
+                    
                 </p>
 
                 <?php if ($product->allergens->isNotEmpty()): ?>
@@ -48,7 +60,7 @@
                             <a class="btn-green" href="{{ route('login') }}">Login to order</a>
                         <?php endif; ?>
                     <?php else: ?>
-                        <span class="status-badge">Out of stock</span>
+                        {{-- Stock availability remains enforced; the stock status is hidden on this page. --}}
                     <?php endif; ?>
                 </div>
 
